@@ -1,18 +1,27 @@
+
 import React, { useEffect, useState } from "react";
 import {
-  Navbar,
-  Typography,
-  IconButton,
-  Button,
-  Input,
-  Collapse,
-  Badge,
-} from "@material-tailwind/react";
-import { MdOutlineMenuOpen } from "react-icons/md";
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+  Menu,
+  X,
+  ShoppingCart,
+  Sun,
+  Moon,
+  Search,
+  ChevronDown,
+  Menu as MenuIcon,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { CiShoppingCart, CiSun } from "react-icons/ci";
-import { FaRegMoon } from "react-icons/fa";
+
+const navLinks = [
+  { label: "Beauty", to: "/beatuy" },
+  { label: "Fragrances", to: "/frag" },
+  { label: "Furniture", to: "/furniture" },
+  { label: "Groceries", to: "/groc" },
+  { label: "Home Decoration", to: "/homeDeco" },
+  { label: "Kitchen Accessories", to: "/kitchen" },
+  { label: "Laptops", to: "/lap" },
+];
+
 const Head = ({
   openDrawer,
   counter,
@@ -20,13 +29,24 @@ const Head = ({
   checkSearch,
   aboutAdding,
 }) => {
-  const [openNav, setOpenNav] = useState(false);
-  const [darkLight, setDarkLight] = useState(false);
+  const navigate = useNavigate();
 
-  const handleWindowResize = () =>
-    window.innerWidth >= 960 && setOpenNav(false);
+  const [openNav, setOpenNav] = useState(false);
+  const [darkLight, setDarkLight] = useState(() => {
+    return (
+      localStorage.theme === "dark" ||
+      document.documentElement.classList.contains("dark")
+    );
+  });
+  const [openCart, setOpenCart] = useState(false);
 
   useEffect(() => {
+    const handleWindowResize = () => {
+      if (window.innerWidth >= 1024) {
+        setOpenNav(false);
+      }
+    };
+
     window.addEventListener("resize", handleWindowResize);
 
     return () => {
@@ -34,475 +54,343 @@ const Head = ({
     };
   }, []);
 
-  function setDarkTheme() {
-    document.documentElement.classList.add("dark");
-    localStorage.theme = "dark";
-    setDarkLight(!darkLight);
-  }
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkLight);
+    localStorage.theme = darkLight ? "dark" : "light";
+  }, [darkLight]);
 
-  function setLightTheme() {
-    document.documentElement.classList.remove("dark");
-    localStorage.theme = "light";
-    setDarkLight(!darkLight);
-  }
-
-  const navigate = useNavigate();
-  const searchProd = () => {
-    navigate("/search");
+  const toggleTheme = () => {
+    setDarkLight((prev) => !prev);
   };
+
+  const searchProd = (e) => {
+    e.preventDefault();
+
+    if (!checkSearch?.trim()) return;
+
+    navigate("/search");
+    setOpenNav(false);
+  };
+
+  const handleSearchChange = (e) => {
+    setCheckSearch(e.target.value);
+  };
+
+  const cartItems = aboutAdding || [];
+
   return (
-    <Navbar
-      variant="gradient"
-      color="blue-gray"
-      className="sticky top-0 z-20 mx-auto max-w-screen-xl from-green-900 to-green-800  dark:from-blue-gray-900 dark:to-blue-gray-800 px-4 py-3"
-    >
-      <div className="flex w-full  flex-wrap items-center justify-between gap-y-4 text-white">
-        <div className="flex ">
-          {" "}
-          <Button
-            onClick={openDrawer}
-            className=" w-4 me-1 text-3xl text-white bg-transparent  pt-1 lg:pt-1"
-            variant="text"
-          >
-            <MdOutlineMenuOpen />
-          </Button>
-          <Typography
-            as={Link}
-            to="/"
-            href="#"
-            className=" flex items-start mb-10 h-0 lg:h-16  mr-4 cursor-pointer lg:pt-7 w-[75%]  capitalize text-3xl lg:text-[2.2em]  text-white hover:text-green-300 hover:dark:text-blue-gray-200"
-          >
-            Market
-          </Typography>
-        </div>
+    <header className="sticky top-0 z-50 w-full border-b border-green-100 bg-white shadow-sm transition-colors duration-300 dark:border-blue-gray-700 dark:bg-blue-gray-900">
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
 
-        <div className="hidden lg:block w-[74%]  ">
-          {/* <NavList /> */}
-          <div className="w-[100%] h-0 lg:h-20 flex flex-col  items-center">
-            <div className="w-full flex justify-center ">
-              <div className="relative flex w-full gap-2  ">
-                <Input
-                  onKeyUp={(e) => setCheckSearch(e.target.value)}
-                  type="search"
-                  color="white"
-                  label="Type here..."
-                  className="pr-20 "
-                  containerProps={
-                    {
-                      // className: "min-w-[700px]",
-                    }
-                  }
-                />
-                {checkSearch ? (
-                  <Button
-                    size="sm"
-                    className="!absolute right-1 top-[.29rem] rounded bg-green-300 dark:bg-[#282d45] "
-                    onClick={searchProd}
-                  >
-                    search
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    className="!absolute right-1 top-[.29rem] rounded bg-green-300 dark:bg-[#282d45]"
-                    disabled
-                    // onClick={searchProd}
-                  >
-                    search
-                  </Button>
-                )}
-              </div>
+        {/* Main Navbar */}
+        <div className="flex min-h-[76px] items-center justify-between gap-4">
+
+          {/* Logo + Drawer */}
+          <div className="flex shrink-0 items-center gap-3">
+
+            <button
+              onClick={openDrawer}
+              type="button"
+              aria-label="Open sidebar"
+              className="rounded-xl p-2 text-green-800 transition hover:bg-green-100 dark:text-gray-200 dark:hover:bg-blue-gray-800"
+            >
+              <MenuIcon size={25} />
+            </button>
+
+            <Link
+              to="/"
+              className="text-2xl font-extrabold tracking-tight text-green-800 transition hover:text-green-600 sm:text-3xl dark:text-gray-100 dark:hover:text-gray-300"
+            >
+              Market
+              <span className="text-green-500 dark:text-gray-400">.</span>
+            </Link>
+
+          </div>
+
+          {/* Desktop Search */}
+          <form
+            onSubmit={searchProd}
+            className="hidden max-w-[500px] flex-1 lg:block"
+          >
+            <div className="relative">
+              <input
+                type="search"
+                value={checkSearch || ""}
+                onChange={handleSearchChange}
+                placeholder="Search for products..."
+                className="h-11 w-full rounded-xl border border-green-200 bg-green-50/50 py-2 pl-4 pr-28 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100 dark:border-blue-gray-700 dark:bg-blue-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-gray-500 dark:focus:ring-blue-gray-700"
+              />
+
+              <button
+                type="submit"
+                disabled={!checkSearch?.trim()}
+                className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-2 rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-gray-600 dark:hover:bg-blue-gray-500"
+              >
+                <Search size={16} />
+                Search
+              </button>
             </div>
+          </form>
 
-            <div className="ml-auto w-[95%]  flex gap-1 md:mr-4 ">
-              <ul className=" h-10   relatvie w-full gap-x-[12px]  mb-4 p-3  flex flex-row  lg:mb-0 lg:mt-0    md:pe-5  ">
-                <Typography
-                  as={Link}
-                  to="/beatuy"
-                  variant="small"
-                  className="p-1 text-white  hover:text-green-300 font-medium hover:dark:text-[#9b9ca5]"
-                >
-                  Beatuy
-                </Typography>
-                <Typography
-                  as={Link}
-                  to="/frag"
-                  variant="small"
-                  className="hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] p-1 text-white"
-                >
-                  Fragrances
-                </Typography>
-                <Typography
-                  as={Link}
-                  to="/furniture"
-                  variant="small"
-                  className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-                >
-                  Furniture
-                </Typography>
-                <Typography
-                  as={Link}
-                  to="/groc"
-                  variant="small"
-                  className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-                >
-                  Groceries
-                </Typography>
-                <Typography
-                  as={Link}
-                  to="/homeDeco"
-                  variant="small"
-                  className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-                >
-                  Home Decoration
-                </Typography>
-                <Typography
-                  as={Link}
-                  to="/kitchen"
-                  variant="small"
-                  className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-                >
-                  Kitchen Accesories
-                </Typography>
-                <Typography
-                  as={Link}
-                  to="/lap"
-                  variant="small"
-                  className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-                >
-                  Laptops
-                </Typography>
-                <div className="group">
-                  <div
-                    // as={Link}
-                    variant="small"
-                    className={` p-1 font-medium text-white relative    cursor-pointer h-[52px] `}
-                  >
-                    <Badge
-                      content={counter}
-                      className={counter >= 1 ? "bg-green-900" : "bg-red-900 "}
-                    >
-                      <Link to="/adding">
-                        <CiShoppingCart className="text-4xl text-white hover:text-green-300 hover:dark:text-[#9b9ca5]" />
-                      </Link>
-                    </Badge>
-                  </div>
+          {/* Desktop Actions */}
+          <div className="hidden shrink-0 items-center gap-3 lg:flex">
 
-                  <div className="invisible  group-hover:visible mr-5  rounded-xl absolute bg-gradient-to-r from-green-100 to-green-200 dark:from-blue-gray-800 dark:to-blue-gray-900 shadow-lg  left-[42em] top-[8rem] ">
-                    {aboutAdding && aboutAdding.length === 0 ? (
-                      <div className="ms-[1em] flex flex-col justify-center items-center gap-y-4 p-5">
-                        <h2 className="text-gray-700 dark:text-gray-300 capitalize text-lg font-semibold">
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              type="button"
+              aria-label="Toggle theme"
+              className="rounded-xl border border-green-100 bg-green-50 p-2.5 text-green-800 transition hover:bg-green-100 dark:border-blue-gray-700 dark:bg-blue-gray-800 dark:text-gray-200 dark:hover:bg-blue-gray-700"
+            >
+              {darkLight ? <Sun size={21} /> : <Moon size={21} />}
+            </button>
+
+            {/* Cart */}
+            <div className="relative">
+              <button
+                onClick={() => setOpenCart((prev) => !prev)}
+                type="button"
+                aria-label="Shopping cart"
+                className="relative rounded-xl border border-green-100 bg-green-50 p-2.5 text-green-800 transition hover:bg-green-100 dark:border-blue-gray-700 dark:bg-blue-gray-800 dark:text-gray-200 dark:hover:bg-blue-gray-700"
+              >
+                <ShoppingCart size={23} />
+
+                <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-green-700 px-1 text-xs font-bold text-white dark:bg-gray-500">
+                  {counter || 0}
+                </span>
+              </button>
+
+              {/* Cart Dropdown */}
+              {openCart && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Close cart"
+                    onClick={() => setOpenCart(false)}
+                    className="fixed inset-0 z-40 cursor-default"
+                  />
+
+                  <div className="absolute right-0 top-14 z-50 w-[340px] overflow-hidden rounded-2xl border border-green-100 bg-white shadow-xl dark:border-blue-gray-700 dark:bg-blue-gray-900">
+
+                    <div className="border-b border-green-100 p-4 dark:border-blue-gray-700">
+                      <h3 className="font-bold text-gray-800 dark:text-gray-100">
+                        Shopping Cart
+                      </h3>
+
+                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        You have {cartItems.length} items in your cart
+                      </p>
+                    </div>
+
+                    {cartItems.length === 0 ? (
+                      <div className="flex flex-col items-center gap-3 p-7 text-center">
+                        <ShoppingCart
+                          size={42}
+                          className="text-green-700 dark:text-gray-400"
+                        />
+
+                        <h4 className="font-semibold text-gray-800 dark:text-gray-100">
                           Your cart is empty
-                        </h2>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm text-center">
-                          Start adding items to your cart to see them here.
+                        </h4>
+
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          Start adding items to your cart.
                         </p>
-                        <Link to="/">
-                          <button
-                            className="font-bold capitalize rounded-md bg-green-700 dark:bg-[#282d45] py-3 px-10 text-white shadow-md hover:shadow-lg hover:bg-green-800 dark:hover:bg-[#1f243b] transition-all"
-                            type="button"
-                          >
-                            Shop Now
-                          </button>
+
+                        <Link
+                          to="/"
+                          onClick={() => setOpenCart(false)}
+                          className="mt-2 rounded-lg bg-green-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 dark:bg-blue-gray-600 dark:hover:bg-blue-gray-500"
+                        >
+                          Shop Now
                         </Link>
                       </div>
                     ) : (
-                      <div
-                        className={` ${
-                          aboutAdding &&
-                          aboutAdding.length >= 3 &&
-                          "overflow-auto h-[20em]"
-                        } w-full container mx-auto border-[2px] border-green-700 rounded-xl bg-white dark:bg-blue-gray-900 p-4 shadow-md`}
-                      >
-                        <div className="flex flex-col justify-center items-center border-b-[1px] border-green-700 pb-4">
-                          <h1 className="text-lg lg:text-2xl font-bold text-black dark:text-white">
-                            You have{" "}
-                            <span className="underline text-green-700 dark:text-green-300 mx-1">
-                              {aboutAdding.length}
-                            </span>{" "}
-                            items in your cart
-                          </h1>
-                          <p className="capitalize mt-2 text-gray-600 dark:text-gray-400 font-medium">
-                            Review your items below
-                          </p>
-                        </div>
-                        <div className="flex flex-col items-center mt-4 gap-y-3 transition-transform transform hover:scale-105">
-                          {aboutAdding.map((item, i) => (
-                            <Typography
-                              as={Link}
+                      <>
+                        <div className="max-h-[320px] space-y-2 overflow-y-auto p-3">
+                          {cartItems.map((item, index) => (
+                            <Link
                               to="/adding"
-                              className="flex flex-col md:flex-row items-center justify-between w-full p-3 rounded-lg bg-gray-100 dark:bg-blue-gray-800 shadow-sm hover:shadow-md transition-all"
-                              key={i}
+                              key={item._id || index}
+                              onClick={() => setOpenCart(false)}
+                              className="flex items-center justify-between gap-3 rounded-xl bg-green-50 p-3 transition hover:bg-green-100 dark:bg-blue-gray-800 dark:hover:bg-blue-gray-700"
                             >
-                              <h1 className="text-gray-800 dark:text-gray-200 text-sm font-medium">
+                              <span className="line-clamp-2 text-sm font-medium text-gray-800 dark:text-gray-100">
                                 {item.title}
-                              </h1>
-                              {item.images?.map(
-                                (img, idx) =>
-                                  idx === 0 && (
-                                    <img
-                                      key={idx}
-                                      src={img}
-                                      alt={item.title}
-                                      className="w-[50px] h-[50px] rounded-full shadow-lg"
-                                    />
-                                  )
+                              </span>
+
+                              {item.images?.[0] && (
+                                <img
+                                  src={item.images[0]}
+                                  alt={item.title}
+                                  className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                                />
                               )}
-                            </Typography>
+                            </Link>
                           ))}
                         </div>
-                      </div>
+
+                        <div className="border-t border-green-100 p-4 dark:border-blue-gray-700">
+                          <Link
+                            to="/adding"
+                            onClick={() => setOpenCart(false)}
+                            className="block w-full rounded-xl bg-green-700 py-3 text-center text-sm font-semibold text-white transition hover:bg-green-800 dark:bg-blue-gray-600 dark:hover:bg-blue-gray-500"
+                          >
+                            View Cart
+                          </Link>
+                        </div>
+                      </>
                     )}
                   </div>
-                </div>
-
-                <div
-                  variant="small"
-                  className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white relative"
-                >
-                  {darkLight ? (
-                    <button
-                      onClick={setLightTheme}
-                      className=" absolute left-[-14px] top-[-2px]  text-4xl block w-full whitespace-nowrap  px-4 py-2  font-normal text-neutral-700 hover:bg-zinc-200/60 focus:bg-zinc-200/60 focus:outline-none active:bg-zinc-200/60 active:no-underline dark:bg-surface-dark dark:text-white dark:hover:bg-neutral-800/25 dark:focus:bg-neutral-800/25 dark:active:bg-neutral-800/25"
-                      href="#"
-                      data-twe-dropdown-item-ref
-                    >
-                      <CiSun className="pb-2 hover:text-green-300 " />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={setDarkTheme}
-                      className="absolute  left-[-7px] top-[1px] text-2xl block w-full whitespace-nowrap  px-4 py-2  font-normal text-neutral-700 hover:bg-zinc-200/60 focus:bg-zinc-200/60 focus:outline-none active:bg-zinc-200/60 active:no-underline dark:bg-surface-dark dark:text-white dark:hover:bg-neutral-800/25 dark:focus:bg-neutral-800/25 dark:active:bg-neutral-800/25"
-                      href="#"
-                      data-twe-dropdown-item-ref
-                    >
-                      <FaRegMoon />
-                    </button>
-                  )}
-                </div>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <IconButton
-          variant="text"
-          className="ml-auto h-6 w-6 text-inherit hover:bg-transparent focus:bg-transparent active:bg-transparent lg:hidden"
-          ripple={false}
-          onClick={() => setOpenNav(!openNav)}
-        >
-          {openNav ? (
-            <XMarkIcon className="h-6 w-6" strokeWidth={2} />
-          ) : (
-            <Bars3Icon className="h-6 w-6" strokeWidth={2} />
-          )}
-        </IconButton>
-      </div>
-      <Collapse open={openNav}>
-        {/* <NavList /> */}
-        <div className="w-[80%]  flex flex-col">
-          <div className="ml-auto flex gap-1 md:mr-4 w-full justify-start items-start">
-            <ul className=" relatvie  gap-x-1  mb-4 p-3  flex    flex-col  ">
-              <Typography
-                as={Link}
-                to="/beatuy"
-                variant="small"
-                className="p-1 text-white hover:text-green-300 font-medium hover:dark:text-[#9b9ca5]"
-              >
-                Beatuy
-              </Typography>
-              <Typography
-                as={Link}
-                to="/frag"
-                variant="small"
-                className="hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] p-1 text-white"
-              >
-                Fragrances
-              </Typography>
-              <Typography
-                as={Link}
-                to="/furniture"
-                variant="small"
-                className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-              >
-                Furniture
-              </Typography>
-              <Typography
-                as={Link}
-                to="/groc"
-                variant="small"
-                className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-              >
-                Groceries
-              </Typography>
-              <Typography
-                as={Link}
-                to="/homeDeco"
-                variant="small"
-                className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-              >
-                Home Decoration
-              </Typography>
-              <Typography
-                as={Link}
-                to="/kitchen"
-                variant="small"
-                className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-              >
-                Kitchen Accesories
-              </Typography>
-              <Typography
-                as={Link}
-                to="/lap"
-                variant="small"
-                className="p-1 hover:text-green-300 font-medium hover:dark:text-[#9b9ca5] text-white"
-              >
-                Laptops
-              </Typography>
-            </ul>
-          </div>
-          <div className="flex">
-            <div className="group w-[50px]">
-              <div
-                variant="small"
-                className={`ms-3 me-3  font-medium text-white relative  cursor-pointer h-[50px]  hover:dark:text-[#9b9ca5]`}
-              >
-                <Badge
-                  content={counter}
-                  className={counter >= 1 ? "bg-green-900" : "bg-red-900"}
-                >
-                  <Link to="/adding">
-                    <CiShoppingCart className="text-4xl text-white hover:text-green-300 " />
-                  </Link>
-                </Badge>
-              </div>
-              <div className=" block lg:hidden invisible  group-hover:visible rounded-xl absolute bg-gradient-to-r from-green-100 to-green-200 dark:from-blue-gray-800 dark:to-blue-gray-900 shadow-lg left-0 top-[22em]  ">
-                {aboutAdding && aboutAdding.length === 0 ? (
-                  <div className="ms-[1em] flex flex-col justify-center items-center gap-y-4 p-[2em]">
-                    <h2 className="text-gray-700 dark:text-gray-300 capitalize text-lg font-semibold">
-                      Your cart is empty
-                    </h2>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm text-center">
-                      Start adding items to your cart to see them here.
-                    </p>
-                    <Link to="/">
-                      <button
-                        className="font-bold capitalize rounded-md bg-green-700 dark:bg-[#282d45] py-3 px-10 text-white shadow-md hover:shadow-lg hover:bg-green-800 dark:hover:bg-[#1f243b] transition-all"
-                        type="button"
-                      >
-                        Shop Now
-                      </button>{" "}
-                    </Link>
-                  </div>
-                ) : (
-                  <div
-                    className={` ${
-                      aboutAdding &&
-                      aboutAdding.length >= 2 &&
-                      "overflow-auto h-[20em]"
-                    }  container mx-auto border-[2px] border-green-700 rounded-xl bg-white dark:bg-blue-gray-900 p-4 shadow-md`}
-                  >
-                    <div className=" flex flex-col justify-center items-center border-b-[1px] border-green-700 pb-4">
-                      <h1 className="text-lg lg:text-2xl font-bold text-black dark:text-white">
-                        You Have{" "}
-                        <span className="underline text-green-700 dark:text-green-300 mx-1">
-                          ({aboutAdding && aboutAdding.length})
-                        </span>{" "}
-                        Items Now
-                      </h1>
-                      <p className="capitalize mt-2 text-gray-600 dark:text-gray-400 font-medium">
-                        Click to show your products
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-center mt-4 gap-y-3 transition-transform transform hover:scale-105">
-                      {aboutAdding &&
-                        aboutAdding.map((item, i) => (
-                          <Typography
-                            as={Link}
-                            to="/adding"
-                            className=" flex flex-row items-center justify-between  p-3 rounded-lg bg-gray-100 dark:bg-blue-gray-800 shadow-sm hover:shadow-md transition-all"
-                            key={i}
-                          >
-                            <h1 className="text-gray-800 dark:text-gray-200 text-sm font-medium">
-                              {item.title}
-                            </h1>
-                            {item.images?.map(
-                              (img, idx) =>
-                                idx === 0 && (
-                                  <img
-                                    key={idx}
-                                    src={img}
-                                    alt={item.title}
-                                    className="w-[50px] h-[50px] rounded-full shadow-lg"
-                                  />
-                                )
-                            )}
-                          </Typography>
-                        ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div
-              variant="small"
-              className="p-1 hover:text-green-300 hover:dark:text-[#9b9ca5]  font-medium text-white relative"
-            >
-              {darkLight ? (
-                <button
-                  onClick={setLightTheme}
-                  className=" absolute left-[1em] bottom-[1.7em]  text-4xl block w-full whitespace-nowrap  px-4 py-2  font-normal text-neutral-700 hover:bg-zinc-200/60 focus:bg-zinc-200/60 focus:outline-none active:bg-zinc-200/60 active:no-underline dark:bg-surface-dark dark:text-white dark:hover:bg-neutral-800/25 dark:focus:bg-neutral-800/25 dark:active:bg-neutral-800/25"
-                  href="#"
-                  data-twe-dropdown-item-ref
-                >
-                  <CiSun className="pb-2 hover:text-green-300" />
-                </button>
-              ) : (
-                <button
-                  onClick={setDarkTheme}
-                  className="absolute left-[1.6em] bottom-[2.9em] text-2xl block w-full whitespace-nowrap  px-4 py-2  font-normal text-neutral-700 hover:bg-zinc-200/60 focus:bg-zinc-200/60 focus:outline-none active:bg-zinc-200/60 active:no-underline dark:bg-surface-dark dark:text-white dark:hover:bg-neutral-800/25 dark:focus:bg-neutral-800/25 dark:active:bg-neutral-800/25"
-                  href="#"
-                  data-twe-dropdown-item-ref
-                >
-                  <FaRegMoon />
-                </button>
+                </>
               )}
             </div>
 
-            <div className="w-full">
-              <div className=" w-full relative flex  gap-2 ">
-                <Input
-                  onKeyUp={(e) => setCheckSearch(e.target.value)}
-                  type="search"
-                  color="white"
-                  label="Type here..."
-                  className="pr-20 h-[40px]"
-                  containerProps={{}}
-                />
-                {checkSearch ? (
-                  <Button
-                    size="sm"
-                    className="!absolute right-1 top-[.29rem] rounded bg-green-700 dark:bg-[#282d45] "
-                    onClick={searchProd}
-                  >
-                    search
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    className="!absolute right-1 top-[.29rem] rounded bg-green-700 dark:bg-[#282d45]"
-                    disabled
-                    onClick={searchProd}
-                  >
-                    search
-                  </Button>
-                )}
-              </div>
-            </div>
+          </div>
+
+          {/* Mobile Actions */}
+          <div className="ml-auto flex items-center gap-2 lg:hidden">
+
+            <button
+              onClick={toggleTheme}
+              type="button"
+              aria-label="Toggle theme"
+              className="rounded-xl border border-green-100 bg-green-50 p-2.5 text-green-800 dark:border-blue-gray-700 dark:bg-blue-gray-800 dark:text-gray-200"
+            >
+              {darkLight ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+
+            <Link
+              to="/adding"
+              aria-label="Shopping cart"
+              className="relative rounded-xl border border-green-100 bg-green-50 p-2.5 text-green-800 dark:border-blue-gray-700 dark:bg-blue-gray-800 dark:text-gray-200"
+            >
+              <ShoppingCart size={20} />
+
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-green-700 px-1 text-xs font-bold text-white dark:bg-gray-500">
+                {counter || 0}
+              </span>
+            </Link>
+
+            <button
+              onClick={() => setOpenNav((prev) => !prev)}
+              type="button"
+              aria-label="Toggle navigation"
+              className="rounded-xl bg-green-700 p-2.5 text-white transition hover:bg-green-800 dark:bg-blue-gray-700 dark:hover:bg-blue-gray-600"
+            >
+              {openNav ? <X size={22} /> : <Menu size={22} />}
+            </button>
+
           </div>
         </div>
-      </Collapse>
-    </Navbar>
+
+        {/* Desktop Navigation Links */}
+        <nav className="hidden items-center justify-center gap-1 border-t border-green-100 py-3 lg:flex dark:border-blue-gray-700">
+          {navLinks.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-green-50 hover:text-green-800 dark:text-gray-300 dark:hover:bg-blue-gray-800 dark:hover:text-white"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Mobile Navigation */}
+        {openNav && (
+          <div className="border-t border-green-100 py-4 lg:hidden dark:border-blue-gray-700">
+
+            {/* Mobile Search */}
+            <form onSubmit={searchProd} className="mb-4">
+              <div className="relative">
+                <input
+                  type="search"
+                  value={checkSearch || ""}
+                  onChange={handleSearchChange}
+                  placeholder="Search for products..."
+                  className="h-11 w-full rounded-xl border border-green-200 bg-green-50 py-2 pl-4 pr-24 text-sm text-gray-800 outline-none focus:border-green-600 dark:border-blue-gray-700 dark:bg-blue-gray-800 dark:text-gray-100"
+                />
+
+                <button
+                  type="submit"
+                  disabled={!checkSearch?.trim()}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-blue-gray-600"
+                >
+                  Search
+                </button>
+              </div>
+            </form>
+
+            {/* Mobile Links */}
+            <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {navLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setOpenNav(false)}
+                  className="rounded-xl bg-green-50 px-3 py-3 text-sm font-medium text-gray-700 transition hover:bg-green-100 hover:text-green-800 dark:bg-blue-gray-800 dark:text-gray-200 dark:hover:bg-blue-gray-700"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Mobile Cart Preview */}
+            <div className="mt-4 rounded-xl border border-green-100 bg-green-50 p-4 dark:border-blue-gray-700 dark:bg-blue-gray-800">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="font-semibold text-gray-800 dark:text-gray-100">
+                  Your Cart
+                </h3>
+
+                <span className="rounded-full bg-green-700 px-2.5 py-1 text-xs font-bold text-white dark:bg-gray-600">
+                  {counter || 0} items
+                </span>
+              </div>
+
+              {cartItems.length === 0 ? (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Your cart is empty.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {cartItems.slice(0, 3).map((item, index) => (
+                    <Link
+                      key={item._id || index}
+                      to="/adding"
+                      onClick={() => setOpenNav(false)}
+                      className="flex items-center justify-between gap-3 rounded-lg bg-white p-2 dark:bg-blue-gray-900"
+                    >
+                      <span className="line-clamp-1 text-sm text-gray-700 dark:text-gray-200">
+                        {item.title}
+                      </span>
+
+                      {item.images?.[0] && (
+                        <img
+                          src={item.images[0]}
+                          alt={item.title}
+                          className="h-10 w-10 rounded-lg object-cover"
+                        />
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <Link
+                to="/adding"
+                onClick={() => setOpenNav(false)}
+                className="mt-3 block rounded-lg bg-green-700 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-green-800 dark:bg-blue-gray-600 dark:hover:bg-blue-gray-500"
+              >
+                View Cart
+              </Link>
+            </div>
+
+          </div>
+        )}
+
+      </div>
+    </header>
   );
 };
 
