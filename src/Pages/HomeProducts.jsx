@@ -1,29 +1,22 @@
+
 import React, { useEffect, useState } from "react";
 import img1 from "../imges/slider_img_1-aa711fe6.jpg";
 import img2 from "../imges/slider_img_2-ad43ef2a.jpg";
 import axios from "axios";
+import { Carousel } from "@material-tailwind/react";
+import ProductCard from "../Components/ProductCard";
 
-import {
-  Card,
-  CardHeader,
-  CardBody,
-  CardFooter,
-  Typography,
-  Button,
-  Carousel,
-} from "@material-tailwind/react";
-import { Link } from "react-router-dom";
 const AllProducts = ({ check }) => {
   const [products, setProducts] = useState([]);
   const [Loading, setLoading] = useState(false);
-  setTimeout(() => {
-    setLoading(true);
-  }, 1300);
-  const getProducts = () => {
-    axios({
-      method: "get",
-      url: "https://dummyjson.com/products",
-    }).then((data) => setProducts(data.data.products));
+
+  const getProducts = async () => {
+    try {
+      const response = await axios.get("https://dummyjson.com/products");
+      setProducts(response.data.products);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    }
   };
 
   useEffect(() => {
@@ -32,149 +25,112 @@ const AllProducts = ({ check }) => {
     }
 
     window.scrollTo(0, 0);
+
     getProducts();
+
+    const timer = setTimeout(() => {
+      setLoading(true);
+    }, 1300);
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (
-    <div className="w-full  ">
-      <Carousel className="rounded-xl container mx-auto my-10" loop={true}>
-        <img src={img1} alt="image 1" className="h-[40%] w-full object-cover" />
-        <img src={img2} alt="image 2" className="h-[40%] w-full object-cover" />
-        <img src={img1} alt="image 3" className="h-[40%] w-full object-cover" />
-      </Carousel>
+    <div className="w-full bg-gray-100 transition-colors duration-300 dark:bg-blue-gray-900">
 
-      <div className=" w-full dark:bg-blue-gray-900 bg-[#EAEAEA]">
-        <div className="container mx-auto">
-          <div className="w-full h-40 pt-[2em]">
-            <div className="w-full dark:bg-blue-gray-800 bg-[#EAEAEA]  h-20  rounded-xl flex shadow-lg mb-20  items-center  ">
-              <div className="w-1 h-20  dark:bg-black bg-green-500 rounded"></div>
-              <h1 className="dark:text-white text-gray-500 text-2xl ms-3  font-bold">
-                SEE OUR PRODUCTS
-              </h1>
-            </div>
+      {/* Hero Carousel */}
+      <div className="px-3 pt-6 sm:px-5 lg:px-8">
+        <Carousel
+          className="container mx-auto overflow-hidden rounded-2xl shadow-lg"
+          loop={true}
+        >
+          <img
+            src={img1}
+            alt="Slider image 1"
+            className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
+          />
+
+          <img
+            src={img2}
+            alt="Slider image 2"
+            className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
+          />
+
+          <img
+            src={img1}
+            alt="Slider image 3"
+            className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
+          />
+        </Carousel>
+      </div>
+
+      {/* Products Section */}
+      <section className="w-full bg-gray-100 py-10 transition-colors duration-300 dark:bg-blue-gray-900">
+
+        <div className="container mx-auto px-4">
+
+          {/* Section Title */}
+          <div className="mb-10 flex h-20 items-center overflow-hidden rounded-xl border border-gray-200 bg-white shadow-md dark:border-blue-gray-700 dark:bg-blue-gray-800">
+            <div className="h-full w-1.5 shrink-0 rounded-r bg-green-700 dark:bg-gray-400"></div>
+
+            <h1 className="ml-4 text-xl font-bold text-gray-700 sm:text-2xl dark:text-gray-100">
+              SEE OUR PRODUCTS
+            </h1>
           </div>
-          {Loading ? (
-            <div className="w-full grid grid-cols-1 gap-4 justify-items-center items-center md:grid-cols-3 lg:grid-cols-4">
-              {products.map((prod, i) => (
-                <div className="" key={i}>
-                  <Card className="  mt-10 border-[1px] border-gray-300 shadow-lg hover:shadow-2xl hover:shadow-black dark:hover:shadow-white transition-shadow duration-300 rounded-lg overflow-hidden ">
-                    <CardHeader color="white" className="relative h-96">
-                      <div className="py-3 ">
-                        <h1 className="bg-gradient-to-r from-green-500 to-green-700 dark:from-blue-gray-700 dark:to-blue-gray-900 w-28 h-14 text-center pt-3 text-white rounded-lg font-bold shadow-md">
-                          {prod.category}
-                        </h1>
 
-                        {prod.images.slice(-1).map((im, it) => (
-                          <img
-                            alt="card-image"
-                            src={im}
-                            key={it}
-                            className="w-full h-56 object-cover rounded-lg mt-3 transition-transform duration-300 hover:scale-105 "
-                          />
-                        ))}
-                      </div>
-                    </CardHeader>
-
-                    <CardBody className="bg-gray-50 dark:bg-blue-gray-800 p-5">
-                      <Typography
-                        variant="h5"
-                        color="blue-gray"
-                        className="mb-2 font-bold text-center dark:text-white"
-                      >
-                        Brand:{" "}
-                        <span className="text-green-600 font-medium">
-                          {prod.brand
-                            ? prod.brand
-                            : prod.tags
-                            ? prod.tags.map((im) => im).join(", ")
-                            : "UNKNOWN"}
-                        </span>
-                      </Typography>
-                      <hr className="my-2 border-t-2 border-gray-300" />
-                      <Typography className="text-gray-700 text-center dark:text-gray-300 text-lg font-semibold">
-                        {prod.title}
-                      </Typography>
-                      <Typography className="text-black text-center font-bold mt-3 dark:text-white">
-                        Price:{" "}
-                        <span className="text-green-600 underline font-medium">
-                          ${prod.price}
-                        </span>
-                      </Typography>
-                    </CardBody>
-
-                    <CardFooter className="pt-4 w-full bg-gray-50 dark:bg-blue-gray-800">
-                      <Link to={`/details/${prod.id}`}>
-                        <Button
-                          className="capitalize w-full flex justify-center items-center hover:shadow-lg font-bold text-sm border-[1px] border-gray-300 rounded-lg px-4 py-2 bg-gradient-to-r from-green-700 to-yellow-700 text-white hover:from-green-800 hover:to-yellow-800 dark:from-gray-800 dark:to-gray-900 dark:hover:from-gray-900 dark:hover:to-gray-800 transition-all duration-300"
-                          variant="filled"
-                        >
-                          Show Details
-                        </Button>
-                      </Link>
-                    </CardFooter>
-                  </Card>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="w-full h-[80vh] dark:bg-blue-gray-900 bg-gray-200 flex justify-center items-center ">
+          {/* Loading */}
+          {!Loading ? (
+            <div className="flex h-[60vh] w-full items-center justify-center">
               <div className="loader"></div>
             </div>
+          ) : products.length > 0 ? (
+            <div className="grid w-full grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+              {products.map((prod) => (
+                <ProductCard key={prod.id} product={prod} />
+              ))}
+
+            </div>
+          ) : (
+            <div className="flex min-h-[40vh] items-center justify-center">
+              <p className="text-lg font-semibold text-gray-600 dark:text-gray-300">
+                No products found.
+              </p>
+            </div>
           )}
+
         </div>
-      </div>
-      <div className="flex flex-col gap-y-8 dark:bg-blue-gray-900 bg-gray-200">
+      </section>
+
+      {/* Categories Sections */}
+      <section className="flex flex-col gap-5 bg-gray-100 px-4 pb-12 dark:bg-blue-gray-900">
+
         <div className="container mx-auto">
-          <div className="w-full h-40 pt-[2em]">
-            <div className="w-full dark:bg-blue-gray-800 bg-[#EAEAEA]  h-20  rounded-xl flex shadow-lg mb-20  items-center  ">
-              <div className="w-1 h-20 dark:bg-black bg-green-500 rounded"></div>
-              <h1 className="text-gray-500  text-2xl ms-3  font-bold  dark:text-white ">
-                SEE OUR Beauty
-              </h1>
+
+          {[
+            "Beauty",
+            "Fragrances",
+            "Furniture",
+            "Groceries",
+            "Home Decoration",
+            "Accessories",
+          ].map((category) => (
+            <div
+              key={category}
+              className="mb-5 flex h-20 items-center overflow-hidden rounded-xl border border-gray-200 bg-white shadow-md transition-all duration-300 hover:shadow-lg dark:border-blue-gray-700 dark:bg-blue-gray-800"
+            >
+              <div className="h-full w-1.5 shrink-0 rounded-r bg-green-700 dark:bg-gray-400"></div>
+
+              <h2 className="ml-4 text-xl font-bold text-gray-700 sm:text-2xl dark:text-gray-100">
+                SEE OUR {category}
+              </h2>
             </div>
-          </div>{" "}
-          <div className="w-full h-40 pt-[2em]">
-            <div className="w-full dark:bg-blue-gray-800 bg-[#EAEAEA]  h-20  rounded-xl flex shadow-lg mb-20  items-center  ">
-              <div className="w-1 h-20 dark:bg-black bg-green-500 rounded"></div>
-              <h1 className="text-gray-500 text-2xl ms-3  font-bold  dark:text-white ">
-                SEE OUR Fragrances
-              </h1>
-            </div>
-          </div>{" "}
-          <div className="w-full h-40 pt-[2em]">
-            <div className="w-full dark:bg-blue-gray-800 bg-[#EAEAEA]  h-20  rounded-xl flex shadow-lg mb-20  items-center  ">
-              <div className="w-1 h-20 dark:bg-black bg-green-500 rounded"></div>
-              <h1 className="text-gray-500 text-2xl ms-3  font-bold  dark:text-white ">
-                SEE OUR Furniture
-              </h1>
-            </div>
-          </div>{" "}
-          <div className="w-full h-40 pt-[2em]">
-            <div className="w-full dark:bg-blue-gray-800 bg-[#EAEAEA]  h-20  rounded-xl flex shadow-lg mb-20  items-center  ">
-              <div className="w-1 h-20 dark:bg-black bg-green-500 rounded"></div>
-              <h1 className="text-gray-500 text-2xl ms-3  font-bold  dark:text-white ">
-                SEE OUR Groceries
-              </h1>
-            </div>
-          </div>{" "}
-          <div className="w-full h-40 pt-[2em]">
-            <div className="w-full dark:bg-blue-gray-800 bg-[#EAEAEA]  h-20  rounded-xl flex shadow-lg mb-20  items-center  ">
-              <div className="w-1 h-20 dark:bg-black bg-green-500 rounded"></div>
-              <h1 className="text-gray-500 text-2xl ms-3  font-bold  dark:text-white ">
-                SEE OUR Home Decoration
-              </h1>
-            </div>
-          </div>{" "}
-          <div className="w-full h-40 pt-[2em]">
-            <div className="w-full dark:bg-blue-gray-800 bg-[#EAEAEA]  h-20  rounded-xl flex shadow-lg mb-20  items-center  ">
-              <div className="w-1 h-20 dark:bg-black bg-green-500 rounded"></div>
-              <h1 className="text-gray-500 text-2xl ms-3  font-bold  dark:text-white ">
-                SEE OUR Accessories
-              </h1>
-            </div>
-          </div>
+          ))}
+
         </div>
-      </div>
+
+      </section>
+
     </div>
   );
 };
