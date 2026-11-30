@@ -38,35 +38,35 @@ const AllProducts = ({ check }) => {
   return (
     <div className="w-full bg-gray-100 transition-colors duration-300 dark:bg-blue-gray-900">
 
-    
-{/* Hero Carousel */}
-<div className="px-3 pt-6 sm:px-5 lg:px-8">
-  <Carousel
-    className="container mx-auto overflow-hidden rounded-2xl shadow-lg"
-    loop={true}
-    autoplay={true}
-    autoplayDelay={3000}
-    transition={{ duration: 1 }}
-  >
-    <img
-      src={img1}
-      alt="Shopping Collection"
-      className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
-    />
 
-    <img
-      src={img2}
-      alt="Fashion Collection"
-      className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
-    />
+      {/* Hero Carousel */}
+      <div className="px-3 pt-6 sm:px-5 lg:px-8">
+        <Carousel
+          className="container mx-auto overflow-hidden rounded-2xl shadow-lg"
+          loop={true}
+          autoplay={true}
+          autoplayDelay={3000}
+          transition={{ duration: 1 }}
+        >
+          <img
+            src={img1}
+            alt="Shopping Collection"
+            className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
+          />
 
-    <img
-      src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1600&q=85"
-      alt="Sneakers Collection"
-      className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
-    />
-  </Carousel>
-</div>
+          <img
+            src={img2}
+            alt="Fashion Collection"
+            className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
+          />
+
+          <img
+            src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1600&q=85"
+            alt="Sneakers Collection"
+            className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
+          />
+        </Carousel>
+      </div>
 
       {/* Products Section */}
       <section className="w-full bg-gray-100 py-10 transition-colors duration-300 dark:bg-blue-gray-900">
