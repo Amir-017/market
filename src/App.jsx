@@ -122,7 +122,7 @@ const App = () => {
           open={open}
           handler={closeDrawer}
           placement="left"
-          className="!w-[300px] sm:!w-[340px] !max-w-[85vw] !p-0 overflow-hidden bg-white dark:bg-blue-gray-900"
+          className="!w-[300px] !max-w-[85vw] !p-0 overflow-hidden bg-white dark:bg-blue-gray-900"
         >
           {/* Sidebar Header */}
           <div className="bg-green-800 dark:bg-blue-gray-800 px-5 py-6 flex items-center justify-between">
