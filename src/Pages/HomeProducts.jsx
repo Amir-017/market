@@ -43,7 +43,7 @@ const AllProducts = ({ check }) => {
       <div className="px-3 pt-6 sm:px-5 lg:px-8">
         <Carousel
           className="container mx-auto overflow-hidden rounded-2xl shadow-lg"
-          // loop={true}
+          loop={true}
           autoplay={true}
           autoplayDelay={3000}
           transition={{ duration: 1 }}
