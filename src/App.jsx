@@ -1,5 +1,29 @@
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
+import { Drawer } from "@material-tailwind/react";
+
+import {
+  X,
+  Sparkles,
+  ShoppingBag,
+  Armchair,
+  ShoppingBasket,
+  Home,
+  ChefHat,
+  Laptop,
+  Shirt,
+  Footprints,
+  Watch,
+  Smartphone,
+  Bike,
+  Heart,
+  Glasses,
+  Tablet,
+  Car,
+  Gem,
+} from "lucide-react";
+
 import AllProducts from "./Pages/HomeProducts";
 import Beatuy from "./Pages/ProductsOfPages/Beatuy";
 import MensShoes from "./Pages/ProductsOfPages/MensShoes";
@@ -25,269 +49,157 @@ import WomensDresses from "./Pages/ProductsOfPages/WomensDresses";
 import WomensJewellery from "./Pages/ProductsOfPages/WomensJewellery";
 import WomensShoes from "./Pages/ProductsOfPages/WomensShoes";
 import WomensWatches from "./Pages/ProductsOfPages/WomensWatches";
+
 import DetailsItem from "./Pages/DetailsItem/DetailsItem";
 import Footer from "./Components/Footer";
 import AddToCart from "./Pages/Add to cart/AddToCart";
 import SearchProducts from "./Pages/SearchPage/SearchProducts";
 import Head from "./Components/Head";
 
-import { Drawer, Typography, IconButton } from "@material-tailwind/react";
+// Sidebar Categories
+const categories = [
+  { name: "Beauty", path: "/beatuy", icon: Sparkles },
+  { name: "Fragrances", path: "/frag", icon: Sparkles },
+  { name: "Furniture", path: "/furniture", icon: Armchair },
+  { name: "Groceries", path: "/groc", icon: ShoppingBasket },
+  { name: "Home Decoration", path: "/homeDeco", icon: Home },
+  { name: "Kitchen Accessories", path: "/kitchen", icon: ChefHat },
+  { name: "Laptops", path: "/lap", icon: Laptop },
+  { name: "Mens Shirts", path: "/shirts", icon: Shirt },
+  { name: "Mens Shoes", path: "/shoes", icon: Footprints },
+  { name: "Mens Watches", path: "/watches", icon: Watch },
+  { name: "Mobile Accessories", path: "/mobile", icon: Smartphone },
+  { name: "Motorcycle", path: "/motorcycle", icon: Bike },
+  { name: "Skin Care", path: "/skincare", icon: Heart },
+  { name: "Smartphones", path: "/smartphones", icon: Smartphone },
+  { name: "Sports Accessories", path: "/sports", icon: ShoppingBag },
+  { name: "Sunglasses", path: "/sunglasses", icon: Glasses },
+  { name: "Tablets", path: "/tablets", icon: Tablet },
+  { name: "Tops", path: "/tops", icon: Shirt },
+  { name: "Vehicle", path: "/vehicle", icon: Car },
+  { name: "Womens Bags", path: "/womensbags", icon: ShoppingBag },
+  { name: "Womens Dresses", path: "/womensdresses", icon: Shirt },
+  { name: "Womens Jewellery", path: "/womensjewellery", icon: Gem },
+  { name: "Womens Shoes", path: "/womensshoes", icon: Footprints },
+  { name: "Womens Watches", path: "/womenswatches", icon: Watch },
+];
 
 const App = () => {
   const [counter, setcounter] = useState(0);
   const [aboutAdding, setAboutAdding] = useState([]);
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
   const [check, setCheck] = useState(false);
   const [checkSearch, setCheckSearch] = useState("");
   const [Loading, setLoading] = useState(false);
-  setTimeout(() => {
-    setLoading(true);
-  }, 1300);
 
+  // Loading Timer
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(true);
+    }, 1300);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Open Sidebar
   const openDrawer = () => {
     setCheck(true);
     setOpen(true);
   };
+
+  // Close Sidebar
   const closeDrawer = () => {
     setCheck(false);
     setOpen(false);
   };
 
   return (
-    <div className="bg-white dark:bg-blue-gray-900 ">
+    <div className="min-h-screen bg-white dark:bg-blue-gray-900 transition-colors duration-300">
+
+      {/* Sidebar */}
       <div className="removeShadowBlack">
-        <React.Fragment>
-          <Drawer
-            open={open}
-            className=" p-4 w-[70%] lg:w-full overflow-auto   dark:bg-blue-gray-900 dark:text-white"
-          >
-            <div className="mb-6 flex items-center justify-between">
-              <Typography variant="h5" color="blue-gray">
-                Side Menu
-              </Typography>
-              <IconButton
-                variant="text"
-                color="blue-gray"
-                onClick={closeDrawer}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2}
-                  stroke="currentColor"
-                  className="h-5 w-5"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </IconButton>
+        <Drawer
+          open={open}
+          handler={closeDrawer}
+          placement="left"
+          className="!w-[300px] sm:!w-[340px] !max-w-[85vw] !p-0 overflow-hidden bg-white dark:bg-blue-gray-900"
+        >
+          {/* Sidebar Header */}
+          <div className="bg-green-800 dark:bg-blue-gray-800 px-5 py-6 flex items-center justify-between">
+            <div>
+              <h2 className="text-white text-xl font-extrabold tracking-wide">
+                Market
+              </h2>
+
+              <p className="text-green-100 dark:text-gray-300 text-xs mt-1">
+                Explore our categories
+              </p>
             </div>
-            <Typography
-              color="gray"
-              className="mb-8 pr-4 font-bold  flex flex-col gap-5  "
+
+            <button
+              onClick={closeDrawer}
+              className="w-10 h-10 flex items-center justify-center rounded-full text-white hover:bg-white/20 transition-all"
+              aria-label="Close sidebar"
             >
-              <Typography
-                as={Link}
-                to="/beatuy"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]   rounded-xl  hover:dark:bg-blue-gray-800  hover:bg-gray-300 "
-              >
-                Beatuy
-              </Typography>
-              <Typography
-                as={Link}
-                to="/frag"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Fragrances
-              </Typography>
-              <Typography
-                as={Link}
-                to="/furniture"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Furniture
-              </Typography>
-              <Typography
-                as={Link}
-                to="/groc"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Groceries
-              </Typography>
-              <Typography
-                as={Link}
-                to="/homeDeco"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Home Decoration
-              </Typography>
-              <Typography
-                as={Link}
-                to="/kitchen"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Kitchen Accesories
-              </Typography>
-              <Typography
-                as={Link}
-                to="/lap"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Laptops
-              </Typography>
-              <Typography
-                as={Link}
-                to="shirts"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Mens Shirts
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/shoes"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Mens Shoes
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/watches"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Mens Watches
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/mobile"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Mobile Accessories
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/motorcycle"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Motorcycle
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/skincare"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Skin Care
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/smartphones"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Smartphones
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/sports"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Sports Accessories
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/sunglasses"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Sunglasses
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/tablets"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Tablets
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/tops"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Tops
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/vehicle"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Vehicle
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/womensbags"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Womens Bags
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/womensdresses"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Womens Dresses
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/womensjewellery"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Womens Jewellery
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/womensshoes"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Womens Shoes
-              </Typography>{" "}
-              <Typography
-                as={Link}
-                to="/womenswatches"
-                variant="small"
-                className="p-1 text-black dark:text-white text-[1.1rem]  hover:rounded-xl hover:dark:bg-blue-gray-800 hover:bg-gray-300"
-              >
-                Womens Watches
-              </Typography>{" "}
-            </Typography>
-          </Drawer>
-        </React.Fragment>
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* Sidebar Categories */}
+          <div className="h-[calc(100vh-100px)] overflow-y-auto px-4 py-5">
+
+            <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 px-3 mb-4">
+              Shop By Category
+            </p>
+
+            <div className="flex flex-col gap-1">
+              {categories.map((category) => {
+                const Icon = category.icon;
+
+                return (
+                  <Link
+                    key={category.path}
+                    to={category.path}
+                    onClick={closeDrawer}
+                    className="group flex items-center gap-3 px-3 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-green-50 dark:hover:bg-blue-gray-800 hover:text-green-800 dark:hover:text-green-400 transition-all duration-200"
+                  >
+                    <span className="w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-blue-gray-800 group-hover:bg-green-100 dark:group-hover:bg-blue-gray-700 transition-colors">
+                      <Icon className="w-[18px] h-[18px]" />
+                    </span>
+
+                    <span className="font-semibold text-sm flex-1">
+                      {category.name}
+                    </span>
+
+                    <span className="text-gray-300 dark:text-gray-600 group-hover:text-green-700 dark:group-hover:text-green-400 transition-all">
+                      →
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Sidebar Footer */}
+            <div className="mt-6 mb-3 p-4 rounded-xl bg-green-50 dark:bg-blue-gray-800 border border-green-100 dark:border-blue-gray-700">
+              <p className="text-sm font-bold text-green-900 dark:text-green-400">
+                Happy Shopping!
+              </p>
+
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Find everything you need in one place.
+              </p>
+            </div>
+          </div>
+        </Drawer>
       </div>
 
-      <div className={` ${check ? " blur-sm " : ""}  `}>
+      {/* Main Content */}
+      <div
+        className={`transition-all duration-300 ${
+          check ? "blur-sm pointer-events-none select-none" : ""
+        }`}
+      >
+        {/* Navbar */}
         <Head
           openDrawer={openDrawer}
           counter={counter}
@@ -297,68 +209,95 @@ const App = () => {
           aboutAdding={aboutAdding}
         />
 
+        {/* Pages Routes */}
         <Routes>
           <Route path="/" element={<AllProducts />} />
+
           <Route path="/beatuy" element={<Beatuy Loading={Loading} />} />
+
           <Route path="/frag" element={<Fragrances Loading={Loading} />} />
+
           <Route path="/furniture" element={<Furniture Loading={Loading} />} />
+
           <Route path="/groc" element={<Groceries Loading={Loading} />} />
+
           <Route
             path="/homeDeco"
             element={<HomeDecoration Loading={Loading} />}
           />
+
           <Route
             path="/kitchen"
             element={<KitchenAccesories Loading={Loading} />}
           />
+
           <Route path="/lap" element={<Laptops Loading={Loading} />} />
+
           <Route path="/shirts" element={<MensShirts Loading={Loading} />} />
+
           <Route path="/shoes" element={<MensShoes Loading={Loading} />} />
+
           <Route path="/watches" element={<MensWatches Loading={Loading} />} />
+
           <Route
             path="/mobile"
             element={<MobileAccessories Loading={Loading} />}
           />
+
           <Route
             path="/motorcycle"
             element={<Motorcycle Loading={Loading} />}
           />
+
           <Route path="/skincare" element={<SkinCare Loading={Loading} />} />
+
           <Route
             path="/smartphones"
             element={<Smartphones Loading={Loading} />}
           />
+
           <Route
             path="/sports"
             element={<SportsAccessories Loading={Loading} />}
           />
+
           <Route
             path="/sunglasses"
             element={<SunGlasses Loading={Loading} />}
           />
+
           <Route path="/tablets" element={<Tablets Loading={Loading} />} />
+
           <Route path="/tops" element={<Tops Loading={Loading} />} />
+
           <Route path="/vehicle" element={<Vehicle Loading={Loading} />} />
+
           <Route
             path="/womensbags"
             element={<WomensBags Loading={Loading} />}
           />
+
           <Route
             path="/womensdresses"
             element={<WomensDresses Loading={Loading} />}
           />
+
           <Route
             path="/womensjewellery"
             element={<WomensJewellery Loading={Loading} />}
           />
+
           <Route
             path="/womensshoes"
             element={<WomensShoes Loading={Loading} />}
           />
+
           <Route
             path="/womenswatches"
             element={<WomensWatches Loading={Loading} />}
           />
+
+          {/* Cart */}
           <Route
             path="/adding"
             element={
@@ -371,6 +310,8 @@ const App = () => {
               />
             }
           />
+
+          {/* Product Details */}
           <Route
             path="/details/:id"
             element={
@@ -383,13 +324,20 @@ const App = () => {
               />
             }
           />
+
+          {/* Search */}
           <Route
             path="/search"
             element={
-              <SearchProducts checkSearch={checkSearch} Loading={Loading} />
+              <SearchProducts
+                checkSearch={checkSearch}
+                Loading={Loading}
+              />
             }
           />
         </Routes>
+
+        {/* Footer */}
         <Footer />
       </div>
     </div>
