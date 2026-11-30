@@ -60,11 +60,11 @@ const AllProducts = ({ check }) => {
             className="h-[220px] w-full object-cover sm:h-[350px] lg:h-[450px]"
           />
 
-       <img
-  src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1600&q=85"
-  alt="Sneakers Collection"
-  className="h-[220px] w-full object-fit sm:h-[350px] lg:h-[450px]"
-/>
+          <img
+            src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1600&q=85"
+            alt="Sneakers Collection"
+            className="h-[220px] w-full object-fit sm:h-[350px] lg:h-[450px]"
+          />
         </Carousel>
       </div>
 
